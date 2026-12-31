@@ -1,18 +1,38 @@
 name: Publicar versión
+# Cada subida se compila para comprobarla. Solo se publica al pulsar «Run workflow» en la pestaña Actions.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
-  publicar:
+  compilar:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Comprobar que la etiqueta coincide con el número de versión
-        run: grep -q "AssemblyVersion(\"${GITHUB_REF_NAME#v}.0\")" src/AssemblyInfo.cs
-      - run: sudo apt-get update && sudo apt-get install -y mono-complete dotnet-sdk-8.0
+      - run: sudo apt-get update && sudo apt-get install -y mono-complete
       - run: ./build.sh
-      - run: gh release create "$GITHUB_REF_NAME" dist/Pulso.exe --title "Pulso ${GITHUB_REF_NAME#v}" --generate-notes
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pulso
+          path: dist/Pulso.exe
+  publicar:
+    if: github.event_name == 'workflow_dispatch'
+    needs: compilar
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Pulso
+          path: dist
+      - name: Crear la versión con el número de src/AssemblyInfo.cs
         env:
           GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -nE 's/.*AssemblyVersion\("([0-9]+\.[0-9]+\.[0-9]+)\.0"\).*/\1/p' src/AssemblyInfo.cs)
+          test -n "$v"
+          gh release create "v$v" dist/Pulso.exe --target "$GITHUB_SHA" --title "Pulso $v" --notes-file NOVEDADES.md

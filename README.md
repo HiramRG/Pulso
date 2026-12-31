@@ -31,8 +31,8 @@ Windows solo permite leerla con un controlador. Es opcional: se instala [PawnIO]
 
 ## Publicar una versión
 
-1. Cambia el número en `src/AssemblyInfo.cs` (las dos líneas).
-2. Crea y sube la etiqueta: `git tag v1.1.1 && git push origin v1.1.1`.
+1. Cambia el número en `src/AssemblyInfo.cs` (las dos líneas) y el texto de `NOVEDADES.md`, y súbelos a `main`.
+2. En la pestaña **Actions**, abre **Publicar versión** y pulsa **Run workflow**.
 
 GitHub compila y publica `Pulso.exe`, y las copias instaladas lo detectan.
 

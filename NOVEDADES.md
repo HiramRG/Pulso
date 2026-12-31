@@ -1,0 +1,5 @@
+- Límites de temperatura separados para el procesador y la gráfica, ajustados a tu equipo.
+- Configuración inicial: cuatro preguntas para que los avisos sean más acertados.
+- Historial de temperatura, con los momentos de calor y recomendaciones. Todo se queda en tu equipo.
+- Guía: qué mide cada dato, cuándo sube y qué hacer.
+- Los avisos ya no saltan con picos de un instante.

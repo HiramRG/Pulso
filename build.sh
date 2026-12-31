@@ -2,7 +2,7 @@
 # Compila Pulso.exe en Linux (Ubuntu: apt install mono-complete dotnet-sdk-8.0). Con "dev" genera además la versión de pruebas.
 set -euo pipefail
 cd "$(dirname "$0")"; mkdir -p dist
-CSC=$(find /usr/lib/dotnet /usr/share/dotnet -path "*/Roslyn/bincore/csc.dll" 2>/dev/null | sort -V | tail -1 || true)
+SDK=$(dotnet --list-sdks | tail -1); CSC="$(sed -E 's/.*\[(.*)\]/\1/' <<<"$SDK")/${SDK%% *}/Roslyn/bincore/csc.dll"
 R=/usr/lib/mono/4.8-api
 refs=(); for a in mscorlib System System.Core System.Drawing System.Windows.Forms System.Web.Extensions System.Management Microsoft.CSharp WindowsBase; do refs+=("-r:$R/$a.dll"); done
 refs+=("-r:lib/LibreHardwareMonitorLib.dll")
