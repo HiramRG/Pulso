@@ -55,6 +55,12 @@ namespace Pulso
                 foreach (var light in new[] { false, true }) foreach (var st in new[] { "vivo", "anillo", "barra", "grafica", "simple" })
                 { if (light) using (var b = new SolidBrush(Color.FromArgb(240, 243, 246))) g.FillRectangle(b, 0, y, 1500, 100); var c = new Config { Style = st }; c.Fix(); foreach (var m in c.Modules) m.On = true; Strip.Render(g, c, s, app.Hist, 10, y + 2, 96, 2, light, st == "simple", true); y += 100; }
             });
+            Png(o + "/juegos.png", 1500, 1200, g =>
+            {
+                g.Clear(Color.FromArgb(32, 34, 38)); int y = 0;
+                foreach (var light in new[] { false, true }) foreach (var st in Glyphs.Sets)
+                { if (light) using (var b = new SolidBrush(Color.FromArgb(240, 243, 246))) g.FillRectangle(b, 0, y, 1500, 100); var c = new Config { Icons = st, WarnUse = 99, CritUse = 100 }; c.Fix(); foreach (var m in c.Modules) m.On = true; float w1 = Strip.Render(g, c, s, app.Hist, 10, y + 2, 96, 1.5f, light, false, true); c.Style = "simple"; c.ColorMode = "mono"; foreach (var m in c.Modules) m.On = m.Id != "net" && m.Id != "bat"; Strip.Render(g, c, s, app.Hist, w1 + 20, y + 25, 48, 1, light, false, true); y += 100; }
+            });
             Png(o + "/real.png", 700, 96, g => { g.Clear(Color.FromArgb(32, 34, 38)); Strip.Render(g, app.Cfg, s, app.Hist, 6, 0, 48, 1, false, false, true); var c = new Config { Style = "simple", Labels = false, ColorMode = "mono" }; c.Fix(); Strip.Render(g, c, s, app.Hist, 6, 48, 48, 1, false, false, true); });
             Png(o + "/icono.png", 256, 256, g => { g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias; Draw.Fill(g, new RectangleF(8, 8, 240, 240), 54, ColorTranslator.FromHtml("#17191C")); Draw.Icon(g, "cpu", new RectangleF(40, 40, 176, 176), ColorTranslator.FromHtml("#5AB0FF"), .55f); });
             foreach (var m in app.Cfg.Modules) m.On = m.Id != "bat";
@@ -76,7 +82,7 @@ namespace Pulso
             f.ClientSize = new Size(720, (int)(f.Tall * 2)); f.C.Scale_ = 2; Png(o + "/panel.png", 720, (int)(f.Tall * 2), g => f.C.Paint_(g));
 
             // --- pruebas de lógica ---
-            TestHistory();
+            TestHistory(); var ic = new Config { Icons = "nada" }; ic.Fix(); Check("juego de iconos desconocido vuelve a línea", ic.Icons == "linea");
             var j = "{\"tag_name\":\"v1.2.0\",\"body\":\"Hola\",\"assets\":[{\"name\":\"otro.zip\",\"browser_download_url\":\"x\",\"size\":1},{\"name\":\"Pulso.exe\",\"browser_download_url\":\"https://github.com/a\",\"size\":5,\"digest\":\"sha256:ABCD\"}]}";
             var r = Updater.Parse(j); Check("lee la versión publicada", r.Version == new Version(1, 2, 0) && r.Sha256 == "abcd" && r.Size == 5);
             var d = Path.Combine(o, "swap"); if (Directory.Exists(d)) Directory.Delete(d, true); Directory.CreateDirectory(d); var exe = Path.Combine(d, "Pulso.exe"); File.WriteAllText(exe, "viejo"); File.WriteAllText(exe + ".nuevo", "nuevo");

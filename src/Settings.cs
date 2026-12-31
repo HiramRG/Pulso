@@ -177,17 +177,25 @@ static readonly string[,] Tabs = { { "historial", "Historial" }, { "guia", "Guí
         float Diseno(Canvas c, float x, float y, float w)
         {
             var T = c.T; bool lt = Config.LightTaskbar;
-            y = Head(c, "Estilo de los iconos", x, y);
-            float gap = 10, cw = (w - gap * 4) / 5;
+            y = Head(c, "Iconos", x, y); float gap = 10, iw = (w - gap * 2) / 3;
+            for (int i = 0; i < Glyphs.Sets.Length; i++)
+            {
+                var id = Glyphs.Sets[i]; var r = new RectangleF(x + i % 3 * (iw + gap), y + i / 3 * 88, iw, 78); bool sel = Cfg.Icons == id, o = c.Area("ic" + id, r, () => Set(() => Cfg.Icons = id));
+                Draw.Fill(c.G, r, 8, lt ? Color.FromArgb(240, 243, 246) : Color.FromArgb(32, 34, 38)); Draw.Line(c.G, r, 8, sel ? T.Accent : o ? T.Dim : T.Line, sel ? 2 : 1);
+                var was = Glyphs.Set; Glyphs.Set = id; string[] show = { "cpu", "gpu", "ram", "disk" };
+                for (int j = 0; j < 4; j++) Draw.Icon(c.G, show[j], new RectangleF(r.X + iw / 2 - 71 + j * 38, y + i / 3 * 88 + 14, 28, 28), Cfg.ColorMode == "mono" ? (lt ? Color.Black : Color.White) : Strip.Adapt(Config.ToColor(Cfg.Modules.First(m => m.Id == show[j]).Color), lt), Cfg.Style == "vivo" ? .6f : -1); Glyphs.Set = was;
+                c.Text(Glyphs.Names[i], 13, sel, lt ? Color.Black : Color.White, r.X + iw / 2, r.Y + 61, 1);
+            }
+            y += 2 * 88 + 14; y = Head(c, "Cómo se muestra el nivel", x, y); float cw = (w - gap * 4) / 5;
             for (int i = 0; i < 5; i++)
             {
                 var id = Styles[i, 0]; var r = new RectangleF(x + i * (cw + gap), y, cw, 86); bool sel = Cfg.Style == id, o = c.Area("st" + id, r, () => Set(() => Cfg.Style = id));
                 Draw.Fill(c.G, r, 8, lt ? Color.FromArgb(240, 243, 246) : Color.FromArgb(32, 34, 38)); Draw.Line(c.G, r, 8, sel ? T.Accent : o ? T.Dim : T.Line, sel ? 2 : 1);
-                var one = new Config { Style = id, ColorMode = Cfg.ColorMode, Font = Cfg.Font, Labels = Cfg.Labels, Alerts = false, Modules = Cfg.Modules.Where(m => m.Id == "cpu").Select(m => new ModuleCfg { Id = m.Id, On = true, Color = m.Color }).ToList() };
+                var one = new Config { Style = id, Icons = Cfg.Icons, ColorMode = Cfg.ColorMode, Font = Cfg.Font, Labels = Cfg.Labels, Alerts = false, Modules = Cfg.Modules.Where(m => m.Id == "cpu").Select(m => new ModuleCfg { Id = m.Id, On = true, Color = m.Color }).ToList() };
                 float ww = Strip.Render(c.G, one, Demo, app.Hist, 0, 0, 48, 1, lt, false, false); Strip.Render(c.G, one, Demo, app.Hist, r.X + (cw - ww) / 2, y + 6, 48, 1, lt, false, true);
                 c.Text(Styles[i, 1], 13, sel, lt ? Color.Black : Color.White, r.X + cw / 2, y + 70, 1);
             }
-            y += 110; y = Head(c, "Color", x, y);
+            y += 100; if (Cfg.Style == "grafica") y += c.Para("Con Gráfica, la curva ocupa el lugar del icono en la barra de tareas. En el panel sí se ven.", x, y, w); y += 14; y = Head(c, "Color", x, y);
             y = Row(c, "Color de los iconos", null, x, y, w, (r, cy) => c.Segments("cm", r, cy, new[] { "Por componente", "Un solo tono" }, Cfg.ColorMode == "mono" ? 1 : 0, i => Set(() => Cfg.ColorMode = i == 1 ? "mono" : "pieza")));
             if (Cfg.ColorMode != "mono")
             {
@@ -209,7 +217,7 @@ static readonly string[,] Tabs = { { "historial", "Historial" }, { "guia", "Guí
             y = SliderRow(c, "bg", "Fondo", null, x, y, w, 0, 100, 5, Cfg.Background, Cfg.Background == 0 ? "Ninguno" : Cfg.Background + "%", v => Cfg.Background = v);
             y += 8; c.Button("rs", "Restablecer diseño", x, y + 16, () => Set(() =>
             {
-                var d = new Config(); Cfg.Style = d.Style; Cfg.ColorMode = d.ColorMode; Cfg.Font = d.Font; Cfg.Size = d.Size; Cfg.Gap = d.Gap; Cfg.Background = d.Background; Cfg.Labels = d.Labels; foreach (var m in Cfg.Modules) m.Color = Config.DefaultColor(m.Id);
+                var d = new Config(); Cfg.Style = d.Style; Cfg.Icons = d.Icons; Cfg.ColorMode = d.ColorMode; Cfg.Font = d.Font; Cfg.Size = d.Size; Cfg.Gap = d.Gap; Cfg.Background = d.Background; Cfg.Labels = d.Labels; foreach (var m in Cfg.Modules) m.Color = Config.DefaultColor(m.Id);
             }));
             return y + 34;
         }

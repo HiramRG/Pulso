@@ -1,3 +1,4 @@
+- Seis juegos de iconos: línea, fina, sólida, insignia, píxel y letras. Están en Ajustes, en Diseño.
 - Límites de temperatura separados para el procesador y la gráfica, ajustados a tu equipo.
 - Configuración inicial: cuatro preguntas para que los avisos sean más acertados.
 - Historial de temperatura, con los momentos de calor y recomendaciones. Todo se queda en tu equipo.

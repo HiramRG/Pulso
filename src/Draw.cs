@@ -76,9 +76,11 @@ namespace Pulso
         /// <summary>Icono en una caja de 24×24. level 0–1 lo llena según el uso; -1 = sin nivel.</summary>
         public static void Icon(Graphics g, string id, RectangleF box, Color c, float level = -1, float level2 = -1)
         {
+            if (Glyphs.Set != "linea" && Glyphs.Set != "fina") { Glyphs.Paint(g, id, box, c, level, level2); return; }
+            bool thin = Glyphs.Set == "fina"; soft = thin ? .35f : 1;
             var st = g.Save();
             g.TranslateTransform(box.X, box.Y); g.ScaleTransform(box.Width / 24f, box.Height / 24f);
-            using (var pen = new Pen(c, 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+            using (var pen = new Pen(c, thin ? 1.05f : 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
             {
                 switch (id)
                 {
@@ -112,8 +114,8 @@ namespace Pulso
                         g.DrawEllipse(pen, 8, 5.6f, 8, 8); g.DrawLine(pen, 8.4f, 17.8f, 11, 17.8f);
                         break;
                     case "net":
-                        using (var dn = new Pen(level < 0 ? c : A(c, .35f + .65f * level), 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
-                        using (var up = new Pen(level < 0 ? c : A(c, .35f + .65f * level2), 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                        using (var dn = new Pen(level < 0 ? c : A(c, .35f + .65f * level), thin ? 1.3f : 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                        using (var up = new Pen(level < 0 ? c : A(c, .35f + .65f * level2), thin ? 1.3f : 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
                         {
                             g.DrawLine(dn, 7, 4, 7, 19.6f); g.DrawLines(dn, new[] { new PointF(2.8f, 15.4f), new PointF(7, 19.6f), new PointF(11.2f, 15.4f) });
                             g.DrawLine(up, 17, 4.4f, 17, 20); g.DrawLines(up, new[] { new PointF(12.8f, 8.6f), new PointF(17, 4.4f), new PointF(21.2f, 8.6f) });
@@ -135,8 +137,10 @@ namespace Pulso
             }
             g.Restore(st);
         }
+        static float soft = 1;   // cuánto se redondean las esquinas
         static void Tank(Graphics g, RectangleF r, float rad, Color c, float level, bool horizontal, Pen pen)
         {
+            rad *= soft;
             if (level >= 0)
             {
                 using (var p = Round(r, rad)) using (var b = new SolidBrush(A(c, .16f))) g.FillPath(b, p);
@@ -208,7 +212,7 @@ namespace Pulso
         /// <summary>Devuelve el ancho en píxeles. Con paint=false solo mide.</summary>
         public static float Render(Graphics g, Config c, Snapshot s, History h, float x, float y, float height, float scale, bool light, bool hover, bool paint)
         {
-            var st = g.Save();
+            var st = g.Save(); var before = Glyphs.Set; Glyphs.Set = c.Icons;
             g.SmoothingMode = SmoothingMode.AntiAlias; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             float k = scale * c.Size / 100f * Math.Min(1, height / scale / 40f);
@@ -281,7 +285,7 @@ namespace Pulso
                 }
                 if (views.Count == 0) Draw.Icon(g, "cpu", new RectangleF(x + 8 * k, cy - 12 * k, 24 * k, 24 * k), fg);
             }
-            g.Restore(st);
+            g.Restore(st); Glyphs.Set = before;
             return total;
         }
     }

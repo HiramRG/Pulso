@@ -17,6 +17,7 @@ namespace Pulso
 
         public List<ModuleCfg> Modules { get; set; }
         public string Style { get; set; } = "vivo";          // vivo, anillo, barra, grafica, simple
+        public string Icons { get; set; } = "linea";         // linea, fina, solida, insignia, pixel, letras
         public string ColorMode { get; set; } = "pieza";     // pieza, mono
         public string Font { get; set; } = "Segoe UI";
         public int Size { get; set; } = 100;
@@ -91,6 +92,7 @@ namespace Pulso
                     Modules.Add(new ModuleCfg { Id = id, On = id == "cpu" || id == "gpu" || id == "ram", Color = DefaultColor(id) });
             foreach (var m in Modules) if (!IsColor(m.Color)) m.Color = DefaultColor(m.Id);
             if (!new[] { "vivo", "anillo", "barra", "grafica", "simple" }.Contains(Style)) Style = "vivo";
+            if (!Glyphs.Sets.Contains(Icons)) Icons = "linea";
             if (string.IsNullOrEmpty(Font)) Font = "Segoe UI";
             Gpu = Gpu ?? ""; Drive = Drive ?? "";
             Size = Clamp(Size, 80, 130); Gap = Clamp(Gap, 4, 32); Background = Clamp(Background, 0, 100);

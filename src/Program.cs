@@ -97,7 +97,7 @@ namespace Pulso
         public App(bool first)
         {
             ui = new WindowsFormsSynchronizationContext(); SynchronizationContext.SetSynchronizationContext(ui);
-            Up = new Updater(this); widget = new WidgetWindow(this);
+            Glyphs.Set = Cfg.Icons; Up = new Updater(this); widget = new WidgetWindow(this);
             Log = new Journal(Cfg, Path.Combine(Config.Dir, "historial")); Sensors = new Sampler(Cfg); Sensors.Read += Log.Add; Sensors.Read += s => Ui(() => OnRead(s)); Sensors.Start();
             widget.Begin();
             w1 = ThreadPool.RegisterWaitForSingleObject(evOpen, (o, t) => Ui(() => ShowSettings(null)), null, -1, false);
@@ -123,7 +123,7 @@ namespace Pulso
             if (!Updated) try { File.Delete(Program.ExePath + ".anterior"); } catch { }
         }
         public void RefreshWindows() { if (fly != null) fly.C.Invalidate(); if (settings != null) settings.C.Invalidate(); }
-        public void ConfigChanged() { save.Stop(); save.Start(); if (widget != null) widget.Redraw(); if (Sensors != null) Sensors.Wake(); }
+        public void ConfigChanged() { Glyphs.Set = Cfg.Icons; save.Stop(); save.Start(); if (widget != null) widget.Redraw(); if (Sensors != null) Sensors.Wake(); }
 
         public void ToggleFlyout()
         {
