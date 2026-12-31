@@ -1,0 +1,18 @@
+name: Publicar versión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que la etiqueta coincide con el número de versión
+        run: grep -q "AssemblyVersion(\"${GITHUB_REF_NAME#v}.0\")" src/AssemblyInfo.cs
+      - run: sudo apt-get update && sudo apt-get install -y mono-complete dotnet-sdk-8.0
+      - run: ./build.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/Pulso.exe --title "Pulso ${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
